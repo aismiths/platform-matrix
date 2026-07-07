@@ -1,0 +1,86 @@
+name: Replit
+slug: replit
+url: https://replit.com
+description: "Browser-based IDE with AI agent (Replit Agent) that builds and runs full-stack apps in the cloud."
+last_verified: 2026-07-07
+
+capabilities:
+  auth:
+    email_password:
+      status: warn
+      notes: "Auth generated using Replit's built-in auth or NextAuth — works in Replit environment but configuration breaks when migrating to Vercel or Railway."
+      guide: fixing-supabase-auth-bolt-new
+    google_oauth:
+      status: warn
+      notes: "OAuth works within Replit hosting. Callback URLs hardcoded to repl.co domain — breaks on any other deployment target."
+      guide: fixing-supabase-auth-bolt-new
+    github_oauth:
+      status: warn
+      notes: "Same callback URL issue as Google OAuth."
+    middleware:
+      status: warn
+      notes: "Route protection implemented but varies by framework. Next.js projects often missing middleware.ts."
+
+  payments:
+    stripe_checkout:
+      status: warn
+      notes: "Stripe integration generated but webhook URLs point to the Replit development URL — non-persistent, changes on reboot."
+      guide: stripe-webhooks-not-firing
+    stripe_webhooks:
+      status: fail
+      notes: "Webhook handler missing signature verification. The Replit environment makes webhook testing difficult, so this is often left broken."
+      guide: stripe-webhooks-not-firing
+    stripe_subscriptions:
+      status: warn
+      notes: "Basic integration possible but production readiness is limited by the hosting model."
+
+  database:
+    sqlite_default:
+      status: fail
+      notes: "Replit Agent defaults to SQLite for the database. SQLite is not persistent across Replit restarts and cannot scale — not production-ready."
+      guide: replit-to-production
+    supabase_migration:
+      status: warn
+      notes: "Migration from SQLite to Supabase Postgres is possible but requires significant rework. Schema, queries, and auth all need updating."
+      guide: replit-to-production
+    supabase_rls:
+      status: fail
+      notes: "When Supabase is used, RLS is not enabled — same pattern as other AI platforms."
+      guide: ai-build-security-checklist
+
+  deployment:
+    replit_hosting:
+      status: pass
+      notes: "Works correctly within Replit's own hosting infrastructure."
+    vercel:
+      status: fail
+      notes: "Significant rework required. SQLite must be replaced, environment variables reconfigured, build pipeline adjusted. See the full migration guide."
+      guide: replit-to-production
+    railway:
+      status: warn
+      notes: "Railway is the recommended migration target — supports persistent PostgreSQL and similar Node.js hosting model."
+      guide: replit-to-production
+    production_readiness:
+      status: fail
+      notes: "Replit apps are not production-ready without migration. No persistent file storage, SQLite database, and free-tier apps sleep after inactivity."
+      guide: replit-to-production
+
+  security:
+    env_exposure:
+      status: warn
+      notes: "Replit's Secrets management is used for env vars, but public Repls expose their code — secrets must be explicitly marked."
+      guide: ai-build-security-checklist
+    service_role_key:
+      status: warn
+      notes: "When Supabase is added, service role key handling is inconsistent."
+    rate_limiting:
+      status: fail
+      notes: "No rate limiting generated."
+      guide: ai-build-security-checklist
+    input_validation:
+      status: warn
+      notes: "Validation inconsistent across generated projects."
+      guide: ai-build-security-checklist
+    csrf_protection:
+      status: warn
+      notes: "No explicit CSRF protection."

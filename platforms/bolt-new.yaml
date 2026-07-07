@@ -1,0 +1,82 @@
+name: Bolt.new
+slug: bolt-new
+url: https://bolt.new
+description: "AI-powered full-stack web app builder by StackBlitz. Generates Next.js + Supabase + Tailwind apps from natural language."
+last_verified: 2026-07-07
+
+capabilities:
+  auth:
+    email_password:
+      status: warn
+      notes: "Generates auth UI but missing session persistence — server components can't read the session because the browser client is used instead of the SSR client."
+      guide: fixing-supabase-auth-bolt-new
+    google_oauth:
+      status: fail
+      notes: "OAuth callback route generated without exchangeCodeForSession — user is redirected in a loop and never signed in."
+      guide: fixing-supabase-auth-bolt-new
+    github_oauth:
+      status: fail
+      notes: "Same missing callback issue as Google OAuth."
+      guide: fixing-supabase-auth-bolt-new
+    middleware:
+      status: fail
+      notes: "Middleware generated but returns NextResponse.next() instead of the supabaseResponse object — session cookies are not forwarded, users are logged out on every hard refresh."
+      guide: fixing-supabase-auth-bolt-new
+
+  payments:
+    stripe_checkout:
+      status: warn
+      notes: "Works in preview environment. Breaks in production because success/cancel URLs are hardcoded to localhost."
+      guide: stripe-webhooks-not-firing
+    stripe_webhooks:
+      status: fail
+      notes: "Missing stripe.webhooks.constructEvent() — signature verification skipped entirely. Also uses request.json() instead of request.text(), which destroys the raw body Stripe needs for HMAC verification."
+      guide: stripe-webhooks-not-firing
+    stripe_subscriptions:
+      status: warn
+      notes: "Basic subscription creation generated, but customer portal link and subscription status webhooks are incomplete."
+
+  database:
+    supabase_rls:
+      status: fail
+      notes: "All tables created with Row Level Security disabled. Any visitor with the public anon key can read, update, or delete every row."
+      guide: ai-build-security-checklist
+    migrations:
+      status: warn
+      notes: "Schema applied directly via Supabase dashboard — no migration files generated. No rollback path if something goes wrong."
+    connection_pooling:
+      status: pass
+      notes: "Uses the correct Supabase connection string with connection pooling enabled."
+
+  deployment:
+    vercel:
+      status: pass
+      notes: "Deploys correctly to Vercel. Environment variables must be manually copied from the Bolt.new editor to Vercel project settings."
+    railway:
+      status: warn
+      notes: "Requires manual DATABASE_URL adjustment. Generated config targets development database."
+    fly_io:
+      status: warn
+      notes: "Dockerfile generated but often missing a /health endpoint — Fly health checks fail on first deploy."
+
+  security:
+    env_exposure:
+      status: fail
+      notes: "Frequently prefixes server-only secrets (STRIPE_SECRET_KEY, OPENAI_API_KEY) with NEXT_PUBLIC_ — these are bundled into client JavaScript and visible in browser DevTools."
+      guide: ai-build-security-checklist
+    service_role_key:
+      status: warn
+      notes: "Service role key occasionally used in client components when the developer asks for 'admin database access'. Bypasses all RLS policies."
+      guide: ai-build-security-checklist
+    rate_limiting:
+      status: fail
+      notes: "No rate limiting generated on any API routes — email, AI, and auth endpoints are all open to abuse."
+      guide: ai-build-security-checklist
+    input_validation:
+      status: warn
+      notes: "Client-side form validation only. API routes accept and insert arbitrary input without server-side validation."
+      guide: ai-build-security-checklist
+    csrf_protection:
+      status: warn
+      notes: "Server Actions have built-in CSRF protection, but custom API routes do not check Origin headers."
+      guide: ai-build-security-checklist

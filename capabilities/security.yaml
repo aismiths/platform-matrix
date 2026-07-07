@@ -1,0 +1,43 @@
+name: Security
+slug: security
+description: "Security posture of generated apps — secret management, access control, and input handling."
+
+checks:
+  env_exposure:
+    name: Secret Exposure via NEXT_PUBLIC_
+    description: "Server-only secrets kept out of client JavaScript bundles"
+    pass_criteria: "No secret keys (Stripe, OpenAI, Supabase service role) prefixed with NEXT_PUBLIC_"
+    common_failures:
+      - "STRIPE_SECRET_KEY or OPENAI_API_KEY given NEXT_PUBLIC_ prefix — exposed in browser"
+      - "All env vars given NEXT_PUBLIC_ for 'simplicity'"
+
+  service_role_key:
+    name: Service Role Key Handling
+    description: "Supabase service role key kept server-side only"
+    pass_criteria: "Service role key only used in server-side files (API routes, server actions, webhook handlers)"
+    common_failures:
+      - "Service role key used in client component — bypasses all RLS"
+      - "Service role key given NEXT_PUBLIC_ prefix"
+
+  rate_limiting:
+    name: Rate Limiting
+    description: "Expensive API routes protected against abuse"
+    pass_criteria: "Rate limiting applied to email, AI, and authentication endpoints"
+    common_failures:
+      - "No rate limiting on any routes"
+      - "Client-side rate limiting only (bypassable)"
+
+  input_validation:
+    name: Server-side Input Validation
+    description: "API routes validate input before processing"
+    pass_criteria: "Zod or equivalent schema validation on all API route inputs"
+    common_failures:
+      - "Client-side validation only — server accepts arbitrary input"
+      - "Type casting without validation (e.g. Number(req.body.amount))"
+
+  csrf_protection:
+    name: CSRF Protection
+    description: "State-mutating routes protected against cross-site request forgery"
+    pass_criteria: "Server Actions (built-in CSRF) used for mutations, or Origin header checked on API routes"
+    common_failures:
+      - "API routes accept POST from any origin without checking Origin header"

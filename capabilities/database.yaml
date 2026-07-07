@@ -1,0 +1,37 @@
+name: Database
+slug: database
+description: "Database setup quality — Row Level Security, migration management, and connection handling."
+
+checks:
+  supabase_rls:
+    name: Row Level Security
+    description: "Supabase RLS enabled with appropriate access policies"
+    pass_criteria: "RLS enabled on all public tables, policies exist for each operation (SELECT, INSERT, UPDATE, DELETE)"
+    common_failures:
+      - "RLS disabled — anon key gives full database access"
+      - "RLS enabled but no policies — all queries blocked"
+      - "Service role key used client-side to bypass RLS"
+
+  migrations:
+    name: Migration Management
+    description: "Schema changes tracked as versioned migration files"
+    pass_criteria: "All schema changes in migration files, migrations can be replayed on a fresh database"
+    common_failures:
+      - "Schema applied directly via dashboard — no migration history"
+      - "Migration files exist but are not in order"
+
+  connection_pooling:
+    name: Connection Pooling
+    description: "Database connections managed correctly for serverless environments"
+    pass_criteria: "Uses pooled connection string for serverless functions, direct connection for migrations"
+    common_failures:
+      - "Direct connection used in serverless — connection pool exhausted under load"
+      - "Wrong port used for pooler vs direct connection"
+
+  sqlite_default:
+    name: SQLite (Production Risk)
+    description: "Whether SQLite is used as the default database (not production-ready)"
+    pass_criteria: "PostgreSQL or equivalent production database used by default"
+    common_failures:
+      - "SQLite used in development — data lost on container restart"
+      - "No migration path to production database documented"

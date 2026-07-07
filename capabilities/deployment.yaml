@@ -1,0 +1,46 @@
+name: Deployment
+slug: deployment
+description: "How well the generated app deploys to common production targets."
+
+checks:
+  vercel:
+    name: Vercel
+    description: "Deployment to Vercel (recommended for Next.js)"
+    pass_criteria: "App builds and runs correctly on Vercel with environment variables properly configured"
+    common_failures:
+      - "Environment variables not documented — developer must manually copy from dev"
+      - "Hardcoded localhost URLs break in production"
+      - "Edge runtime incompatibilities"
+
+  railway:
+    name: Railway
+    description: "Deployment to Railway"
+    pass_criteria: "App builds and DATABASE_URL connects to production PostgreSQL"
+    common_failures:
+      - "DATABASE_URL not updated for Railway's PostgreSQL"
+      - "Build command missing"
+
+  fly_io:
+    name: Fly.io
+    description: "Deployment to Fly.io"
+    pass_criteria: "Dockerfile builds, health check passes, app is reachable"
+    common_failures:
+      - "Missing health check endpoint — Fly considers app unhealthy"
+      - "Dockerfile CMD incorrect"
+
+  replit_hosting:
+    name: Replit Hosting
+    description: "Running on Replit's own hosting infrastructure"
+    pass_criteria: "App runs stably on Replit — database persistent, no sleep issues"
+    common_failures:
+      - "Free tier apps sleep after inactivity"
+      - "SQLite data lost on container restart"
+
+  production_readiness:
+    name: Production Readiness
+    description: "Overall readiness for real user traffic"
+    pass_criteria: "Persistent storage, no sleep/restart issues, environment variables managed, HTTPS configured"
+    common_failures:
+      - "File system used for storage (not persistent)"
+      - "Development database in production"
+      - "No custom domain support"

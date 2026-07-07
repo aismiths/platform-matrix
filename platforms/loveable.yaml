@@ -1,0 +1,81 @@
+name: Loveable
+slug: loveable
+url: https://loveable.dev
+description: "AI product builder focused on visual design and rapid prototyping. Generates React + Supabase apps."
+last_verified: 2026-07-07
+
+capabilities:
+  auth:
+    email_password:
+      status: warn
+      notes: "Auth flow generated correctly but getSession() used in server context instead of getUser() — returns stale data after logout."
+      guide: fixing-supabase-auth-bolt-new
+    google_oauth:
+      status: warn
+      notes: "OAuth callback route present but exchangeCodeForSession is sometimes omitted — depends on prompt wording."
+      guide: fixing-supabase-auth-bolt-new
+    github_oauth:
+      status: warn
+      notes: "Same variability as Google OAuth. Explicitly requesting 'GitHub login' in the prompt improves output."
+      guide: fixing-supabase-auth-bolt-new
+    middleware:
+      status: warn
+      notes: "Middleware generated but inconsistently — sometimes session refresh is missing, sometimes route protection covers only some paths."
+      guide: fixing-supabase-auth-bolt-new
+
+  payments:
+    stripe_checkout:
+      status: pass
+      notes: "Stripe Checkout session creation generated correctly. Success/cancel URLs use environment variables."
+      guide: stripe-webhooks-not-firing
+    stripe_webhooks:
+      status: warn
+      notes: "Webhook handler generated with constructEvent() present but often uses request.json() instead of request.text() — signature verification throws on every real Stripe event."
+      guide: stripe-webhooks-not-firing
+    stripe_subscriptions:
+      status: warn
+      notes: "Subscription creation works. Customer portal and cancellation flows require manual additions."
+
+  database:
+    supabase_rls:
+      status: fail
+      notes: "Tables created without Row Level Security enabled. Same issue as other AI platforms — the anon key gives full database access."
+      guide: ai-build-security-checklist
+    migrations:
+      status: warn
+      notes: "Schema managed via Supabase dashboard, not migration files. Loveable does generate some SQL but doesn't wire it to a migration workflow."
+    connection_pooling:
+      status: pass
+      notes: "Connection string generated correctly."
+
+  deployment:
+    vercel:
+      status: pass
+      notes: "Vercel deployment works well. Loveable's export feature provides a clean Next.js project."
+    netlify:
+      status: pass
+      notes: "Netlify deployment also supported via export."
+    railway:
+      status: warn
+      notes: "No Railway-specific config generated — requires manual setup."
+
+  security:
+    env_exposure:
+      status: warn
+      notes: "Less frequent than Bolt.new but NEXT_PUBLIC_ prefix errors still occur on sensitive keys when the developer iterates quickly."
+      guide: ai-build-security-checklist
+    service_role_key:
+      status: pass
+      notes: "Service role key generally kept server-side in generated code."
+    rate_limiting:
+      status: fail
+      notes: "No rate limiting on generated API routes."
+      guide: ai-build-security-checklist
+    input_validation:
+      status: warn
+      notes: "Zod schemas sometimes generated for forms, but API route validation is inconsistent."
+      guide: ai-build-security-checklist
+    csrf_protection:
+      status: warn
+      notes: "No explicit CSRF protection on API routes."
+      guide: ai-build-security-checklist

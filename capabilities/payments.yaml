@@ -1,0 +1,31 @@
+name: Payments
+slug: payments
+description: "Stripe integration quality — checkout sessions, webhook handling, and subscription management."
+
+checks:
+  stripe_checkout:
+    name: Stripe Checkout
+    description: "One-time payment via Stripe Checkout"
+    pass_criteria: "Payment completes in production, success/cancel URLs work, session is created with correct metadata"
+    common_failures:
+      - "Success/cancel URLs hardcoded to localhost"
+      - "Price ID hardcoded instead of read from env"
+      - "No customer email passed to Stripe"
+
+  stripe_webhooks:
+    name: Stripe Webhooks
+    description: "Receiving and verifying Stripe webhook events"
+    pass_criteria: "Webhook signature verified with constructEvent(), fulfillment logic runs on payment_intent.succeeded"
+    common_failures:
+      - "constructEvent() missing — anyone can send fake events"
+      - "request.json() used instead of request.text() — signature always fails"
+      - "No idempotency — events processed multiple times"
+
+  stripe_subscriptions:
+    name: Stripe Subscriptions
+    description: "Recurring billing with customer portal"
+    pass_criteria: "Subscription created, customer portal works, cancellation handled via webhook"
+    common_failures:
+      - "Customer portal URL not generated"
+      - "subscription_deleted webhook not handled"
+      - "Trial period not surfaced to user"

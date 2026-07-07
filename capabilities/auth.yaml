@@ -1,0 +1,38 @@
+name: Authentication
+slug: auth
+description: "How well the platform handles user authentication — sign-up, sign-in, OAuth, session management, and route protection."
+
+checks:
+  email_password:
+    name: Email/Password Auth
+    description: "Basic email and password sign-up and sign-in flow"
+    pass_criteria: "User can sign up, sign in, and stay signed in across page refreshes and server component renders"
+    common_failures:
+      - "Browser Supabase client used in server components — session not readable server-side"
+      - "getSession() used instead of getUser() — returns stale data"
+      - "No email verification flow"
+
+  google_oauth:
+    name: Google OAuth
+    description: "Sign in with Google via OAuth 2.0"
+    pass_criteria: "User completes Google sign-in and lands on the correct post-auth page with session active"
+    common_failures:
+      - "Callback route missing exchangeCodeForSession() — redirect loop"
+      - "Redirect URL not configured in Supabase dashboard"
+      - "PKCE flow not handled"
+
+  github_oauth:
+    name: GitHub OAuth
+    description: "Sign in with GitHub via OAuth 2.0"
+    pass_criteria: "Same as Google OAuth"
+    common_failures:
+      - "Same missing callback pattern as Google OAuth"
+
+  middleware:
+    name: Auth Middleware
+    description: "Next.js middleware that refreshes sessions and protects routes"
+    pass_criteria: "Sessions refresh automatically, protected routes redirect unauthenticated users to login"
+    common_failures:
+      - "Middleware returns new NextResponse() or NextResponse.next() instead of the Supabase response object — cookies lost"
+      - "Middleware matcher too narrow — some routes unprotected"
+      - "Middleware missing entirely"
